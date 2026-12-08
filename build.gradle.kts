@@ -7,6 +7,7 @@ import org.gradle.nativeplatform.platform.internal.DefaultNativePlatform
 plugins {
 	id("nl.littlerobots.version-catalog-update") version "1.1.1"
 	id("com.diffplug.spotless") version "8.9.0"
+	id("jacoco-report-aggregation")
 }
 
 val jadxEnv = loadEnv(file("$rootDir/.env"))
@@ -31,6 +32,7 @@ fun getBuildJavaVersion(): Int? {
 
 allprojects {
 	apply(plugin = "java")
+	apply(plugin = "jacoco")
 	apply(plugin = "checkstyle")
 	apply(plugin = "com.diffplug.spotless")
 
@@ -55,6 +57,13 @@ allprojects {
 			commonFormatOptions()
 		}
 	}
+}
+
+subprojects.forEach { subproject ->
+	dependencies.add(
+		"jacocoAggregation",
+		dependencies.project(subproject.path),
+	)
 }
 
 fun FormatExtension.commonFormatOptions() {
